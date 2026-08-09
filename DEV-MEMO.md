@@ -194,3 +194,11 @@ python main.py backup <FOLDER_ID> <NAME>
 - [x] `README.md` 新規作成（欠落していた `pyproject.toml` の readme 参照を解消）
 - [x] `pyproject.toml` 修正（`build-backend` を `setuptools.build_meta` に、`schedule`/`plotly` を依存に追加、version 1.1.0）
 - [x] テスト追加（quota / 高度検索 / フォルダ使用量 の drive_service と CLI）
+
+### 2026-08-10（Colab 有効活用のための改修）
+- [x] 00 ノートブックの clone URL 誤り（anomalyco→watanabe3tipapa）を修正、依存（plotly/pandas/schedule/typer/rich）を pip 導入に追加
+- [x] 01-10 のセットアップを自己完結化：clone or `git pull` + 依存自動導入 + sys.path 設定を単一セル化（00 依存を排除）
+- [x] `README.md` に「Colab をどう使い分けるか」セクション追加（用途・制約・ベストプラクティス）
+- [x] `docs/index.html` に Colab 使い分けセクション（`#colab-usage`）追加
+- [x] GitHub Pages で公開（`.github/workflows/pages.yml` + `docs/` による自動デプロイ）
+- [x] README/LP の「公開手順」記載は削除（公開済みのため）
