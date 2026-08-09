@@ -98,6 +98,22 @@ python main.py cancel-schedule <JOB_ID>
 pytest
 ```
 
+## ランディングページ（GitHub Pages）
+
+`docs/index.html` が GitHub Pages で公開する LP です。`.github/workflows/pages.yml` により、`main` ブランチへの push で自動デプロイされます。
+
+### 公開手順
+
+1. GitHub でリポジトリを新規作成し、リモートを設定
+   ```bash
+   git remote add origin https://github.com/<あなたのID>/colab-manager.git
+   git push -u origin main
+   ```
+2. GitHub で **Settings → Pages** を開き、Source を **GitHub Actions** に設定
+3. `https://<あなたのID>.github.io/colab-manager/` で LP が公開されます
+
+LP の内容を編集したら `docs/index.html` を変更し、`git push` するだけです。
+
 ## ライセンス / 構成
 
 - 共通コア: `colab/` パッケージ（CLI と Colab で共有）
