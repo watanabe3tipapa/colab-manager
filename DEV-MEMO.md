@@ -202,3 +202,10 @@ python main.py backup <FOLDER_ID> <NAME>
 - [x] `docs/index.html` に Colab 使い分けセクション（`#colab-usage`）追加
 - [x] GitHub Pages で公開（`.github/workflows/pages.yml` + `docs/` による自動デプロイ）
 - [x] README/LP の「公開手順」記載は削除（公開済みのため）
+
+### 2026-08-10（テーマ：Colab を AI 支援なしで活用）
+- [x] テーマを掲げる：AI にコード生成を頼るのではなく「仕組みを読み解いて自分の手で使う」設計へ
+- [x] `README.md` 冒頭にテーマを明文化（自己完結セットアップ / 解説つき / ローカル検証 / 見える化）
+- [x] `docs/index.html`：ヒーローバッジ・見出し・`#philosophy` セクションを追加してテーマを反映
+- [x] ノートブック 01-10 の冒頭に「仕組みメモ＋出力の読み方」を各ノートブック固有で挿入（AI なしで理解できる解説）
+- [x] ノートブック 00 にもテーマの注記を追加

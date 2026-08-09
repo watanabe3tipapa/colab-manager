@@ -143,6 +143,14 @@
     .step h4 { margin-bottom: 8px; }
     .step p { font-size: 0.9rem; color: var(--text-dim); }
 
+    /* ---------- Philosophy ---------- */
+    .step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .phil { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .phil .icon { font-size: 1.5rem; margin-bottom: 12px; }
+    .phil h3 { font-size: 1.02rem; margin-bottom: 8px; }
+    .phil p { font-size: 0.9rem; color: var(--text-dim); }
+    .phil code { background: var(--bg-soft); padding: 1px 6px; border-radius: 5px; color: var(--accent); }
+
     /* ---------- Footer ---------- */
     footer { border-top: 1px solid var(--border); padding: 40px 0; color: var(--text-dim); font-size: 0.88rem; }
     footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
@@ -163,6 +171,7 @@
         <a href="#features">機能</a>
         <a href="#cli">CLI</a>
         <a href="#notebooks">ノートブック</a>
+        <a href="#philosophy">テーマ</a>
         <a href="#colab-usage">Colab活用</a>
         <a href="#getting-started">始め方</a>
       </div>
@@ -171,12 +180,11 @@
 
   <div class="hero">
     <div class="container">
-      <div class="badge">🚀 v1.1.0 — Colab + CLI の両方で利用可能</div>
-      <h1>Google Drive の管理を<br /><span class="grad">もっと手軽に、もっと強力に</span></h1>
+      <div class="badge">🎯 No-AI Colab — AI 支援なしで、自分の手で使う</div>
+      <h1>Google Drive の管理を<br /><span class="grad">理解しながら、自分の手で</span></h1>
       <p class="lead">
-        ファイルツリー・重複検出・バックアップ・ストレージ分析など、
-        Google Drive API を活用した運用作業を、ブラウザ（Colab）と手元のターミナル（CLI）の
-        両環境でワンストップに。
+        Colab を「AI に任せる場」ではなく、<b>仕組みを読み解いて自分で使える場</b>として再設計。
+        セットアップは自己完結、全ノートブックに解説が付き、結果はグラフで「目で」検証できます。
       </p>
       <div class="cta-row">
         <a class="btn primary" href="#getting-started">使い始める</a>
@@ -185,6 +193,33 @@
       <p class="version-line">Python 3.10+ · google-api-python-client · typer · rich · ipywidgets</p>
     </div>
   </div>
+
+  <section id="philosophy" style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="step-grid">
+        <div class="phil">
+          <div class="icon">🛠️</div>
+          <h3>自己完結のセットアップ</h3>
+          <p>どのノートブックも「開いて実行するだけ」。clone / 依存導入 / 認証を自動化し、環境や外部の助けが不要。</p>
+        </div>
+        <div class="phil">
+          <div class="icon">📖</div>
+          <h3>解説つきのノートブック</h3>
+          <p>各セルが「何を・なぜ・どう読むか」を言葉で説明。コードを読んで理解できるから、AI に頼らず使えます。</p>
+        </div>
+        <div class="phil">
+          <div class="icon">🏠</div>
+          <h3>ローカルで自己検証</h3>
+          <p><code>pytest</code> と <code>main.py --help</code> だけで動作を保証。実行前にコマンドの意味を自分で確認できます。</p>
+        </div>
+        <div class="phil">
+          <div class="icon">📊</div>
+          <h3>見える化で確認</h3>
+          <p>クォータ・ストレージ・フォルダ使用量をグラフ化し、結果を数字でなく「目で」検証。理解の裏付けになります。</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="features">
     <div class="container">
