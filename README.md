@@ -2,6 +2,8 @@
 
 Google Drive ファイル管理支援ツール。Colab ノートブック（ipywidgets リッチ UI）と Python CLI（typer + rich）の両方で利用できます。
 
+**ランディングページ**: https://watanabe3tipapa.github.io/colab-manager/
+
 ## 機能
 
 - ファイルツリー取得、プロパティ取得
@@ -11,8 +13,8 @@ Google Drive ファイル管理支援ツール。Colab ノートブック（ipyw
 - ファイル操作（移動 / コピー / 名前変更 / 削除）
 - 共有管理、アクセス権限一覧
 - ストレージ分析（matplotlib / plotly グラフ）
-- **ドライブ容量（クォータ）表示**
-- **フォルダ別使用量（du）**
+- ドライブ容量（クォータ）表示
+- フォルダ別使用量（du）
 - バージョン履歴、バックアップ
 - ファイル監視、定期バックアップ
 
@@ -69,6 +71,8 @@ python main.py list-schedules
 python main.py cancel-schedule <JOB_ID>
 ```
 
+各コマンドの詳細は `python main.py <コマンド> --help` で確認できます。
+
 ## Colab ノートブック
 
 `notebooks/` 配下の `.ipynb` を Google Colab で開いて実行します。
@@ -98,23 +102,10 @@ python main.py cancel-schedule <JOB_ID>
 pytest
 ```
 
-## ランディングページ（GitHub Pages）
-
-`docs/index.html` が GitHub Pages で公開する LP です。`.github/workflows/pages.yml` により、`main` ブランチへの push で自動デプロイされます。
-
-### 公開手順
-
-1. GitHub でリポジトリを新規作成し、リモートを設定
-   ```bash
-   git remote add origin https://github.com/<あなたのID>/colab-manager.git
-   git push -u origin main
-   ```
-2. GitHub で **Settings → Pages** を開き、Source を **GitHub Actions** に設定
-3. `https://<あなたのID>.github.io/colab-manager/` で LP が公開されます
-
-LP の内容を編集したら `docs/index.html` を変更し、`git push` するだけです。
-
-## ライセンス / 構成
+## 構成
 
 - 共通コア: `colab/` パッケージ（CLI と Colab で共有）
-- ファイル構成: `main.py`（CLI）、`notebooks/`（ノートブック）、`tests/`（pytest）
+- `main.py` — CLI エントリポイント
+- `notebooks/` — Colab ノートブック
+- `docs/` — ランディングページ
+- `tests/` — pytest
