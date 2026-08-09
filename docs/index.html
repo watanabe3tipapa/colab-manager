@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colab Manager — Google Drive ファイル管理支援ツール</title>
+  <meta name="description" content="Google Drive のファイル管理を Colab ノートブックと Python CLI の両方で効率化する支援ツール。" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #121a33;
+      --card: #16204a;
+      --border: #26325f;
+      --text: #e6ecff;
+      --text-dim: #93a0c8;
+      --accent: #4d8dff;
+      --accent-2: #34d399;
+      --accent-3: #f59e0b;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+      background: radial-gradient(1200px 800px at 80% -10%, #1b2456 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Nav ---------- */
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(8px);
+      background: rgba(11, 16, 32, 0.75);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+    .brand .logo {
+      width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b1020; font-size: 1rem;
+    }
+    .nav-links { display: flex; gap: 26px; font-size: 0.92rem; }
+    .nav-links a { color: var(--text-dim); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 96px 0 72px; text-align: center; }
+    .hero .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem;
+      background: rgba(77, 141, 255, 0.12); color: var(--accent);
+      border: 1px solid rgba(77, 141, 255, 0.35); margin-bottom: 24px;
+    }
+    .hero h1 { font-size: 3rem; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 20px; }
+    .hero h1 .grad {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p.lead { font-size: 1.2rem; color: var(--text-dim); max-width: 640px; margin: 0 auto 36px; }
+    .cta-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 13px 26px; border-radius: 12px; font-weight: 700; font-size: 0.98rem;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-2px); }
+    .btn.primary { background: linear-gradient(120deg, var(--accent), var(--accent-2)); color: #0b1020; }
+    .btn.ghost { border: 1px solid var(--border); color: var(--text); background: rgba(255,255,255,0.03); }
+    .hero .version-line { margin-top: 26px; font-size: 0.85rem; color: var(--text-dim); }
+
+    /* ---------- Sections ---------- */
+    section { padding: 64px 0; }
+    .section-label { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 8px; }
+    .section-title { font-size: 2rem; margin-bottom: 16px; letter-spacing: -0.01em; }
+    .section-sub { color: var(--text-dim); max-width: 640px; margin-bottom: 40px; }
+
+    /* ---------- Feature grid ---------- */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+    .feature {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .feature:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .feature .icon { font-size: 1.5rem; margin-bottom: 12px; }
+    .feature h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .feature p { font-size: 0.9rem; color: var(--text-dim); }
+    .feature .tag {
+      display: inline-block; margin-top: 12px; font-size: 0.72rem; padding: 2px 9px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14); color: var(--accent-3); border: 1px solid rgba(245,158,11,0.3);
+    }
+    .feature .tag.new { background: rgba(52,211,153,0.14); color: var(--accent-2); border-color: rgba(52,211,153,0.3); }
+
+    /* ---------- CLI ---------- */
+    .cli-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;
+    }
+    .cli-window {
+      background: #070b18; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+      font-family: "SF Mono", "Menlo", "Consolas", monospace; font-size: 0.84rem;
+    }
+    .cli-window .bar { display: flex; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .cli-window .bar span { width: 11px; height: 11px; border-radius: 50%; }
+    .cli-window .bar span:nth-child(1) { background: #ff5f57; }
+    .cli-window .bar span:nth-child(2) { background: #febc2e; }
+    .cli-window .bar span:nth-child(3) { background: #28c840; }
+    .cli-window pre { padding: 18px; overflow-x: auto; color: #c9d4f5; line-height: 1.65; }
+    .cli-window .c { color: var(--text-dim); }
+    .cli-window .g { color: var(--accent-2); }
+    .cli-window .b { color: var(--accent); }
+
+    /* ---------- Table (notebooks) ---------- */
+    .notebooks { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .notebooks table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .notebooks th, .notebooks td { text-align: left; padding: 13px 20px; border-bottom: 1px solid var(--border); }
+    .notebooks th { color: var(--text-dim); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .notebooks tr:last-child td { border-bottom: none; }
+    .notebooks td.mono { font-family: "SF Mono", "Menlo", "Consolas", monospace; font-size: 0.84rem; color: var(--accent); }
+    .pill { display: inline-block; font-size: 0.72rem; padding: 2px 9px; border-radius: 999px; }
+    .pill.new { background: rgba(52,211,153,0.14); color: var(--accent-2); border: 1px solid rgba(52,211,153,0.3); }
+
+    /* ---------- Steps / Auth ---------- */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .step { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
+    .step .num {
+      width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b1020; font-weight: 800; margin-bottom: 16px;
+    }
+    .step h4 { margin-bottom: 8px; }
+    .step p { font-size: 0.9rem; color: var(--text-dim); }
+
+    /* ---------- Footer ---------- */
+    footer { border-top: 1px solid var(--border); padding: 40px 0; color: var(--text-dim); font-size: 0.88rem; }
+    footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 820px) {
+      .cli-wrap { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.2rem; }
+      .nav-links { gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <div class="brand"><span class="logo">◆</span> Colab Manager</div>
+      <div class="nav-links">
+        <a href="#features">機能</a>
+        <a href="#cli">CLI</a>
+        <a href="#notebooks">ノートブック</a>
+        <a href="#getting-started">始め方</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="container">
+      <div class="badge">🚀 v1.1.0 — Colab + CLI の両方で利用可能</div>
+      <h1>Google Drive の管理を<br /><span class="grad">もっと手軽に、もっと強力に</span></h1>
+      <p class="lead">
+        ファイルツリー・重複検出・バックアップ・ストレージ分析など、
+        Google Drive API を活用した運用作業を、ブラウザ（Colab）と手元のターミナル（CLI）の
+        両環境でワンストップに。
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="#getting-started">使い始める</a>
+        <a class="btn ghost" href="#features">機能を見る</a>
+      </div>
+      <p class="version-line">Python 3.10+ · google-api-python-client · typer · rich · ipywidgets</p>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">多彩なファイル管理機能</h2>
+      <p class="section-sub">Drive 運営で必要な操作を、コマンドとインタラクティブ UI の両方から実行できます。</p>
+      <div class="grid">
+        <div class="feature"><div class="icon">🌳</div><h3>ファイルツリー</h3><p>フォルダ単位で再帰的に取得し、階層構造を視覚化。</p></div>
+        <div class="feature"><div class="icon">🔍</div><h3>重複ファイル検出</h3><p>MD5 ハッシュで同一ファイルを発見し、無駄な容量を可視化。</p></div>
+        <div class="feature"><div class="icon">🧭</div><h3>高度な検索</h3><p class="nobr">名前 / フルテキスト / サイズ / 更新日 / 並び替え / スター。</p><span class="tag new">NEW</span></div>
+        <div class="feature"><div class="icon">📦</div><h3>転送 / 操作</h3><p>ダウンロード・アップロード・移動・コピー・名前変更・削除（進捗バー付き）。</p></div>
+        <div class="feature"><div class="icon">💾</div><h3>容量（クォータ）</h3><p>総容量・使用量・空き・ゴミ箱使用量を即座に把握。</p><span class="tag new">NEW</span></div>
+        <div class="feature"><div class="icon">🗄️</div><h3>フォルダ別使用量</h3><p>フォルダごとの合計サイズ・ファイル数を集計し、整理ポイントを特定。</p><span class="tag new">NEW</span></div>
+        <div class="feature"><div class="icon">📊</div><h3>ストレージ分析</h3><p>ファイル種別ごとの使用量を matplotlib / plotly グラフで可視化。</p></div>
+        <div class="feature"><div class="icon">🔗</div><h3>共有 / 権限</h3><p>共有設定の取得・付与、全ファイルのアクセス権限一覧。</p></div>
+        <div class="feature"><div class="icon">🕓</div><h3>バージョン履歴</h3><p>ファイルのリビジョン履歴と更新者を確認。</p></div>
+        <div class="feature"><div class="icon">📤</div><h3>バックアップ</h3><p>フォルダのスナップショットを日付付きで作成。</p></div>
+        <div class="feature"><div class="icon">👀</div><h3>ファイル監視</h3><p>Drive の変更イベントをポーリングして通知。</p></div>
+        <div class="feature"><div class="icon">🕘</div><h3>定期バックアップ</h3><p>スケジュールによる自動バックアップを登録・管理。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cli" style="background: rgba(255,255,255,0.02);">
+    <div class="container">
+      <div class="section-label">Terminal</div>
+      <h2 class="section-title">ターミナルで完結する CLI</h2>
+      <p class="section-sub">typer + rich によるカラー出力。全コマンドに <code>--help</code> が自動生成されます。</p>
+      <div class="cli-wrap">
+        <div class="cli-window">
+          <div class="bar"><span></span><span></span><span></span></div>
+          <pre><span class="c">$</span> python main.py quota
+
+┌─ Drive クォータ ─────────────┐
+│ <span class="b">項目</span>        <span class="b">値</span>                  │
+│ 総容量    100.00 GB          │
+│ 使用量    45.32 GB (45.3%)   │
+│ 空き容量  54.68 GB           │
+│ ゴミ箱    1.20 GB            │
+│ 使用状況  █████████░░░░░ 45% │
+└─────────────────────────────┘</pre>
+        </div>
+        <div class="cli-window">
+          <div class="bar"><span></span><span></span><span></span></div>
+          <pre><span class="c">$</span> python main.py du
+
+┌─ フォルダ別使用量 ──────────┐
+│ <span class="b">名前</span>          <span class="b">サイズ</span> <span class="b">#</span>   │
+│ photos       20.5 GB  120  │
+│ documents     12.0 GB   84  │
+│ archives      8.1 GB    300 │
+└────────────────────────────┘
+
+<span class="c">$</span> python main.py search -q raptor <span class="g">--full-text --min-size 1000</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="notebooks">
+    <div class="container">
+      <div class="section-label">Colab</div>
+      <h2 class="section-title">ブラウザだけで完結するノートブック</h2>
+      <p class="section-sub">ipywidgets のリッチ UI で、認証から分析までブラウザ上で完結します。</p>
+      <div class="notebooks">
+        <table>
+          <thead><tr><th>ノートブック</th><th>内容</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="mono">00_認証とセットアップ</td><td>セットアップ + 認証</td><td></td></tr>
+            <tr><td class="mono">01_ファイルツリー</td><td>ツリー表示</td><td></td></tr>
+            <tr><td class="mono">02_ファイル検索</td><td>検索 + 結果テーブル</td><td></td></tr>
+            <tr><td class="mono">03_重複ファイル検出</td><td>MD5 重複スキャン</td><td></td></tr>
+            <tr><td class="mono">04_ストレージ分析</td><td>matplotlib / plotly グラフ</td><td></td></tr>
+            <tr><td class="mono">05_ファイル操作</td><td>DL / UL / Move / Copy / Rename / Delete</td><td></td></tr>
+            <tr><td class="mono">06_共有管理と権限</td><td>共有取得 / 追加 / 権限一覧</td><td></td></tr>
+            <tr><td class="mono">07_バックアップとバージョン管理</td><td>バックアップ + バージョン履歴</td><td></td></tr>
+            <tr><td class="mono">08_クォータと容量</td><td>容量 / 使用量 / 空き / ゴミ箱</td><td><span class="pill new">NEW</span></td></tr>
+            <tr><td class="mono">09_フォルダ別使用量</td><td>フォルダごとの合計サイズ集計</td><td><span class="pill new">NEW</span></td></tr>
+            <tr><td class="mono">10_高度な検索</td><td>複数フィルタを組み合わせた検索</td><td><span class="pill new">NEW</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="getting-started" style="background: rgba(255,255,255,0.02);">
+    <div class="container">
+      <div class="section-label">Getting Started</div>
+      <h2 class="section-title">3ステップで始める</h2>
+      <p class="section-sub">環境に応じて認証は自動判別。Colab ではブラウザ認証、ローカル CLI では OAuth で即利用できます。</p>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h4>インストール</h4><p><code>pip install -r requirements.txt</code> を実行。開発は <code>pip install -e ".[dev]"</code>。</p></div>
+        <div class="step"><div class="num">2</div><h4>認証</h4><p>Colab は自動ブラウザ認証。CLI は <code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code> を設定して初回 OAuth。</p></div>
+        <div class="step"><div class="num">3</div><h4>操作</h4><p><code>python main.py tree</code> から一覧を確認。ノートブックは <code>notebooks/</code> を Colab で開いて実行。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <span>© 2026 Colab Manager</span>
+      <span>Python · Google Drive API v3 · MIT</span>
+    </div>
+  </footer>
+
+</body>
+</html>
