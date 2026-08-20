@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Optional
 
 import typer
@@ -22,6 +23,33 @@ app = typer.Typer(
 console = Console()
 
 
+VALID_SHARE_ROLES = {"reader", "commenter", "writer"}
+VALID_BACKUP_INTERVALS = {"hourly", "daily", "weekly", "monthly"}
+
+
+def _date_option(value: Optional[str], label: str) -> Optional[str]:
+    if value is None:
+        return None
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError as exc:
+        raise typer.BadParameter(f"{label} は YYYY-MM-DD 形式で指定してください") from exc
+
+
+def _validate_share_role(value: str) -> str:
+    if value not in VALID_SHARE_ROLES:
+        choices = ", ".join(sorted(VALID_SHARE_ROLES))
+        raise typer.BadParameter(f"権限は {choices} のいずれかで指定してください")
+    return value
+
+
+def _validate_interval(value: str) -> str:
+    if value not in VALID_BACKUP_INTERVALS:
+        choices = ", ".join(sorted(VALID_BACKUP_INTERVALS))
+        raise typer.BadParameter(f"間隔は {choices} のいずれかで指定してください")
+    return value
+
+
 @app.callback()
 def main_callback():
     pass
@@ -35,7 +63,7 @@ def _get_service() -> DriveService:
 @app.command()
 def tree(
     folder: str = typer.Option("root", "--folder", "-f", help="フォルダID"),
-    depth: int = typer.Option(5, "--depth", "-d", help="深さ"),
+    depth: int = typer.Option(5, "--depth", "-d", min=1, max=50, help="深さ (1-50)"),
 ):
     """ファイルツリーを取得"""
     drive = _get_service()
@@ -82,14 +110,17 @@ def search(
     query: str = typer.Option("", "--query", "-q", help="検索クエリ"),
     type: str = typer.Option("", "--type", "-t", help="MIMEタイプ"),
     full_text: bool = typer.Option(False, "--full-text", help="フルテキスト検索"),
-    min_size: Optional[int] = typer.Option(None, "--min-size", help="最小サイズ (byte)"),
-    max_size: Optional[int] = typer.Option(None, "--max-size", help="最大サイズ (byte)"),
-    after: Optional[str] = typer.Option(None, "--after", help="更新日 (YYYY-MM-DD) 以降"),
-    before: Optional[str] = typer.Option(None, "--before", help="更新日 (YYYY-MM-DD) 以前"),
+    min_size: Optional[int] = typer.Option(None, "--min-size", min=0, help="最小サイズ (byte)"),
+    max_size: Optional[int] = typer.Option(None, "--max-size", min=0, help="最大サイズ (byte)"),
+    after: Optional[str] = typer.Option(None, "--after", callback=lambda value: _date_option(value, "--after"), help="更新日 (YYYY-MM-DD) 以降"),
+    before: Optional[str] = typer.Option(None, "--before", callback=lambda value: _date_option(value, "--before"), help="更新日 (YYYY-MM-DD) 以前"),
     order_by: str = typer.Option("", "--order-by", "-o", help="並び替え (例: modifiedTime desc)"),
     starred: bool = typer.Option(False, "--starred", help="スター付きのみ"),
 ):
     """ファイルを検索"""
+    if min_size is not None and max_size is not None and min_size > max_size:
+        raise typer.BadParameter("--min-size は --max-size 以下で指定してください")
+
     drive = _get_service()
     files = drive.search_files(
         query, type, full_text=full_text, min_size=min_size,
@@ -234,9 +265,12 @@ def share(
     file_id: str = typer.Argument(..., help="ファイルID"),
     get: bool = typer.Option(False, "--get", "-g", help="共有設定を取得"),
     add: Optional[str] = typer.Option(None, "--add", "-a", help="共有するメールアドレス"),
-    role: str = typer.Option("reader", "--role", "-r", help="権限 (reader/writer)"),
+    role: str = typer.Option("reader", "--role", "-r", callback=_validate_share_role, help="権限 (reader/commenter/writer)"),
 ):
     """ファイルの共有設定を取得/変更"""
+    if not get and not add:
+        raise typer.BadParameter("--get または --add のいずれかを指定してください")
+
     drive = _get_service()
 
     if get:
@@ -298,7 +332,8 @@ def quota():
     table.add_row("空き容量", remaining)
     table.add_row("ゴミ箱使用量", format_bytes(q.trash_size))
 
-    bar = f"[{'█' * int(ratio / 5)}{' ' * (20 - int(ratio / 5))}]"
+    filled = min(20, max(0, int(ratio / 5)))
+    bar = f"[{'█' * filled}{' ' * (20 - filled)}]"
     table.add_row("使用状況", f"{bar} {ratio:.1f}%")
     console.print(table)
 
@@ -400,7 +435,7 @@ def watch(
 def schedule_backup(
     folder_id: str = typer.Argument(..., help="バックアップするフォルダID"),
     name: str = typer.Argument(..., help="バックアップ名"),
-    interval: str = typer.Option("daily", "--interval", "-i", help="間隔 (hourly/daily/weekly/monthly)"),
+    interval: str = typer.Option("daily", "--interval", "-i", callback=_validate_interval, help="間隔 (hourly/daily/weekly/monthly)"),
 ):
     """定期バックアップを設定"""
     drive = _get_service()

@@ -194,3 +194,47 @@ class TestCli:
             modified_after="2026-01-01", modified_before=None,
             order_by="modifiedTime desc", starred=True,
         )
+
+
+class TestCliValidation:
+    @staticmethod
+    def output(result):
+        return result.stdout + (result.stderr if result.exception else "")
+
+    def test_search_rejects_reversed_size_range(self, runner: CliRunner):
+        result = runner.invoke(
+            app,
+            ["search", "--min-size", "100", "--max-size", "10"],
+        )
+        assert result.exit_code != 0
+        assert "--min-size" in self.output(result)
+
+    def test_search_rejects_invalid_date(self, runner: CliRunner):
+        result = runner.invoke(app, ["search", "--after", "2026-99-01"])
+        assert result.exit_code != 0
+        assert "YYYY-MM-DD" in self.output(result)
+
+    def test_share_requires_action(self, runner: CliRunner):
+        result = runner.invoke(app, ["share", "file-1"])
+        assert result.exit_code != 0
+        assert "--get または --add" in self.output(result)
+
+    def test_share_rejects_invalid_role(self, runner: CliRunner):
+        result = runner.invoke(
+            app, ["share", "file-1", "--add", "user@example.com", "--role", "owner"]
+        )
+        assert result.exit_code != 0
+        assert "reader" in self.output(result)
+
+    def test_schedule_rejects_invalid_interval(self, runner: CliRunner):
+        result = runner.invoke(
+            app,
+            ["schedule-backup", "folder-1", "backup", "--interval", "yearly"],
+        )
+        assert result.exit_code != 0
+        assert "hourly" in self.output(result)
+
+    def test_tree_rejects_invalid_depth(self, runner: CliRunner):
+        result = runner.invoke(app, ["tree", "--depth", "0"])
+        assert result.exit_code != 0
+        assert "1以上" in self.output(result) or "Invalid value" in self.output(result)

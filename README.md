@@ -156,6 +156,18 @@ CLI = 「コマンドで・繰り返し・自動化する」
 pytest
 ```
 
+## CLIの入力検証と安全な使い方
+
+CLIは、実行前に危険または矛盾した指定を検証します。検索ではサイズ範囲の逆転と不正な日付形式を拒否し、ファイルツリーの深さは1〜50、サイズ指定は0以上に制限しています。共有設定では `reader`、`commenter`、`writer` のみを受け付け、`--get` または `--add` の指定を必須としています。定期バックアップの間隔も `hourly`、`daily`、`weekly`、`monthly` に限定されます。
+
+```bash
+python main.py search --after 2026-01-01 --min-size 1024 --max-size 1048576
+python main.py share FILE_ID --add user@example.com --role reader
+python main.py schedule-backup FOLDER_ID backup-name --interval daily
+```
+
+GitHub Actionsでは、プッシュおよびプルリクエスト時にPython 3.11・3.12の両方で `pytest` を実行します。認証情報を必要とするGoogle Driveの実処理はテストから分離されているため、CIに秘密情報を登録せずに回帰検証できます。
+
 ## 構成
 
 - 共通コア: `colab/` パッケージ（CLI と Colab で共有）
